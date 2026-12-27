@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Les listes chaînées</title><meta name="description" content="Comprendre les nœuds, les pointeurs, les opérations et la gestion mémoire en C."><style>
+:root{--ink:#172033;--muted:#5d687d;--paper:#f5f7fb;--card:#fff;--line:#dce3ee;--accent:#3157c8;--soft:#eaf0ff;--good:#16794b}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.65 system-ui,-apple-system,Segoe UI,sans-serif}
+header{background:#172b52;color:white;padding:2.2rem max(1rem,calc((100% - 1050px)/2))}
+header p{max-width:760px;color:#dce6ff}header h1{font-size:clamp(2rem,5vw,3.2rem);line-height:1.12;margin:.3rem 0}
+nav{position:sticky;top:0;background:#fff;border-bottom:1px solid var(--line);padding:.7rem max(1rem,calc((100% - 1050px)/2));z-index:5;display:flex;gap:.8rem;flex-wrap:wrap}
+nav a{color:var(--accent);font-weight:650;text-decoration:none}
+main{max-width:1050px;margin:2rem auto;padding:0 1rem;display:grid;grid-template-columns:minmax(0,1fr) 270px;gap:1.2rem}
+article,aside section{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:1.25rem;margin-bottom:1rem}
+aside{position:sticky;top:65px;align-self:start}h2{margin-top:0;color:#203b73}h3{color:#29477e}
+code,pre{font-family:ui-monospace,SFMono-Regular,Consolas,monospace}pre{background:#101b31;color:#e8efff;padding:1rem;border-radius:12px;overflow:auto;line-height:1.5}
+.callout{background:var(--soft);border-left:4px solid var(--accent);padding:.8rem 1rem;border-radius:8px}
+.diagram{background:#f8faff;border:1px dashed #9aadd8;border-radius:12px;padding:1rem;margin:1rem 0;overflow:auto}
+button{border:0;border-radius:9px;padding:.65rem .9rem;background:var(--accent);color:white;font-weight:650;cursor:pointer;margin:.2rem}
+button:focus,a:focus{outline:3px solid #f0ad35;outline-offset:3px}
+.answer{display:none;background:#eef8f1;border-left:4px solid var(--good);padding:.8rem 1rem;margin-top:.7rem;border-radius:8px}
+.answer.open{display:block}.muted{color:var(--muted)}.tag{display:inline-block;background:#e8edfb;color:#29477e;border-radius:99px;padding:.15rem .6rem;font-size:.85rem}
+footer{text-align:center;color:var(--muted);padding:2rem}
+@media(max-width:800px){main{grid-template-columns:1fr}aside{position:static}nav{position:static}}
+</style></head>
+<body><header><span class="tag">Mini-site pédagogique • Démonstrateur</span><h1>Les listes chaînées</h1><p>Comprendre les nœuds, les pointeurs, les opérations et la gestion mémoire en C.</p></header>
+<nav aria-label="Navigation du cours"><a href="#s1">1. Principe</a><a href="#s2">2. Schéma</a><a href="#s3">3. Code C commenté</a><a href="#s4">4. Opérations et complexités</a><a href="#s5">5. Exercices</a><a href="#s6">6. Synthèse</a></nav><main><div><article id="s1"><h2>1. Principe</h2><p>Une liste simplement chaînée est une suite de nœuds. Chaque nœud contient une valeur et un lien vers le nœud suivant. La tête désigne le premier nœud ; le dernier pointe vers <code>NULL</code>.</p><div class="callout">Contrairement à un tableau contigu, les nœuds ne sont pas nécessairement voisins en mémoire.</div></article><article id="s2"><h2>2. Schéma</h2><div class="diagram"><strong>tête</strong> → <span class="tag">[12 | •]</span> → <span class="tag">[7 | •]</span> → <span class="tag">[25 | NULL]</span><p class="muted">Chaque flèche représente le champ `suivant`. Une liste vide est représentée par tête = NULL.</p></div><p>Pour parcourir la liste, on suit les liens jusqu'à rencontrer NULL.</p></article><article id="s3"><h2>3. Code C commenté</h2><pre><code>#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+
+typedef struct Noeud {
+    int valeur;
+    struct Noeud *suivant;
+} Noeud;
+
+Noeud *creer(int v) {
+    Noeud *n = malloc(sizeof *n);
+    if (n == NULL) return NULL; // allocation échouée
+    n-&gt;valeur = v;
+    n-&gt;suivant = NULL;
+    return n;
+}
+
+void inserer_tete(Noeud **tete, int v) {
+    Noeud *n = creer(v);
+    if (n == NULL) return;
+    n-&gt;suivant = *tete;
+    *tete = n;
+}
+
+void liberer_liste(Noeud *tete) {
+    while (tete != NULL) {
+        Noeud *suivant = tete-&gt;suivant;
+        free(tete);
+        tete = suivant;
+    }
+}</code></pre><p>Le paramètre <code>Noeud **tete</code> permet à la fonction de modifier la tête détenue par l'appelant. Ce fragment illustre la création, l'insertion en tête et la libération ; il ne constitue pas un programme complet à lui seul.</p></article><article id="s4"><h2>4. Opérations et complexités</h2><ul><li>Accès au iᵉ élément : O(n) dans le pire cas.</li><li>Recherche par valeur : O(n).</li><li>Insertion en tête : O(1).</li><li>Suppression en tête : O(1).</li><li>Insertion après un nœud déjà connu : O(1).</li></ul><p>Ces coûts supposent que le pointeur vers le nœud concerné est déjà disponible lorsque c'est nécessaire.</p></article><article id="s5"><h2>5. Exercices</h2><p><strong>Exercice 1.</strong> Quelle valeur représente une liste vide en C ?</p><button data-answer="l1" aria-expanded="false">Voir la correction</button><div class="answer" id="l1"><code>NULL</code>, pour le pointeur de tête.</div><p><strong>Exercice 2.</strong> Quel est le coût d'une insertion en tête ?</p><button data-answer="l2" aria-expanded="false">Voir la correction</button><div class="answer" id="l2">O(1), car un nombre constant de liens est modifié.</div><p><strong>Exercice 3.</strong> Pourquoi conserver le suivant avant free ?</p><button data-answer="l3" aria-expanded="false">Voir la correction</button><div class="answer" id="l3">Après free, lire le champ du nœud libéré serait un accès invalide. On mémorise donc le lien avant la libération.</div><p><strong>Exercice 4.</strong> Que doit faire l'insertion en tête ?</p><button data-answer="l4" aria-expanded="false">Voir la correction</button><div class="answer" id="l4">Créer le nœud, faire pointer son champ suivant vers l'ancienne tête, puis remplacer la tête par le nouveau nœud.</div><p><strong>Exercice 5.</strong> Quel cas limite faut-il vérifier lors d'une suppression ?</p><button data-answer="l5" aria-expanded="false">Voir la correction</button><div class="answer" id="l5">La liste vide et la liste à un seul nœud, ainsi que la libération correcte du nœud retiré.</div></article><article id="s6"><h2>6. Synthèse</h2><p>Une liste chaînée facilite certaines insertions et suppressions lorsque le nœud précédent ou la position est connue, mais l'accès par indice nécessite un parcours. Toute allocation doit avoir un cycle de vie maîtrisé.</p></article></div><aside><section><h3>Objectifs</h3><ul><li>Comprendre les notions clés</li><li>Suivre les exemples</li><li>Résoudre les exercices</li></ul></section>
+<section><h3>Conseil</h3><p class="muted">Lis chaque étape, prédis le résultat avant de révéler la correction et teste les exemples.</p></section></aside></main>
+<footer>Ressource pédagogique de démonstration — vérifier les exemples dans l'environnement de cours.</footer>
+<script>
+document.querySelectorAll('[data-answer]').forEach((b)=>b.addEventListener('click',()=>{
+ const a=document.getElementById(b.dataset.answer); const opened=a.classList.toggle('open');
+ b.setAttribute('aria-expanded',String(opened)); b.textContent=opened?'Masquer la correction':'Voir la correction';
+}));
+</script></body></html>

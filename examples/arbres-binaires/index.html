@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Les arbres binaires de recherche</title><meta name="description" content="Comprendre l'ordre, les opérations, les parcours et la hauteur d'un ABR."><style>
+:root{--ink:#172033;--muted:#5d687d;--paper:#f5f7fb;--card:#fff;--line:#dce3ee;--accent:#3157c8;--soft:#eaf0ff;--good:#16794b}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.65 system-ui,-apple-system,Segoe UI,sans-serif}
+header{background:#172b52;color:white;padding:2.2rem max(1rem,calc((100% - 1050px)/2))}
+header p{max-width:760px;color:#dce6ff}header h1{font-size:clamp(2rem,5vw,3.2rem);line-height:1.12;margin:.3rem 0}
+nav{position:sticky;top:0;background:#fff;border-bottom:1px solid var(--line);padding:.7rem max(1rem,calc((100% - 1050px)/2));z-index:5;display:flex;gap:.8rem;flex-wrap:wrap}
+nav a{color:var(--accent);font-weight:650;text-decoration:none}
+main{max-width:1050px;margin:2rem auto;padding:0 1rem;display:grid;grid-template-columns:minmax(0,1fr) 270px;gap:1.2rem}
+article,aside section{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:1.25rem;margin-bottom:1rem}
+aside{position:sticky;top:65px;align-self:start}h2{margin-top:0;color:#203b73}h3{color:#29477e}
+code,pre{font-family:ui-monospace,SFMono-Regular,Consolas,monospace}pre{background:#101b31;color:#e8efff;padding:1rem;border-radius:12px;overflow:auto;line-height:1.5}
+.callout{background:var(--soft);border-left:4px solid var(--accent);padding:.8rem 1rem;border-radius:8px}
+.diagram{background:#f8faff;border:1px dashed #9aadd8;border-radius:12px;padding:1rem;margin:1rem 0;overflow:auto}
+button{border:0;border-radius:9px;padding:.65rem .9rem;background:var(--accent);color:white;font-weight:650;cursor:pointer;margin:.2rem}
+button:focus,a:focus{outline:3px solid #f0ad35;outline-offset:3px}
+.answer{display:none;background:#eef8f1;border-left:4px solid var(--good);padding:.8rem 1rem;margin-top:.7rem;border-radius:8px}
+.answer.open{display:block}.muted{color:var(--muted)}.tag{display:inline-block;background:#e8edfb;color:#29477e;border-radius:99px;padding:.15rem .6rem;font-size:.85rem}
+footer{text-align:center;color:var(--muted);padding:2rem}
+@media(max-width:800px){main{grid-template-columns:1fr}aside{position:static}nav{position:static}}
+</style></head>
+<body><header><span class="tag">Mini-site pédagogique • Démonstrateur</span><h1>Les arbres binaires de recherche</h1><p>Comprendre l'ordre, les opérations, les parcours et la hauteur d'un ABR.</p></header>
+<nav aria-label="Navigation du cours"><a href="#s1">1. Définition et propriété</a><a href="#s2">2. Construire un arbre</a><a href="#s3">3. Algorithmes et complexité</a><a href="#s4">4. Parcours</a><a href="#s5">5. Exercices</a><a href="#s6">6. Synthèse</a></nav><main><div><article id="s1"><h2>1. Définition et propriété</h2><p>Un arbre binaire de recherche (ABR) est un arbre binaire ordonné. Pour chaque nœud, les clés du sous-arbre gauche sont inférieures à la clé du nœud et celles du sous-arbre droit lui sont supérieures.</p><p>Dans ce cours, les doublons sont ignorés. D'autres conventions sont possibles, mais elles doivent être explicites.</p></article><article id="s2"><h2>2. Construire un arbre</h2><div class="diagram"><pre>          8
+        /   \\
+       3     10
+      / \\      \\
+     1   6      14
+        /
+       4</pre><p>Arbre obtenu en insérant successivement : 8, 3, 10, 1, 6, 14, 4.</p></div><p>Le parcours infixe visite gauche, racine, droite. Dans un ABR, il produit les clés en ordre croissant.</p></article><article id="s3"><h2>3. Algorithmes et complexité</h2><h3>Recherche</h3><pre><code>chercher(noeud, x):
+    si noeud est vide : retourner faux
+    si x = noeud.valeur : retourner vrai
+    si x &lt; noeud.valeur :
+        chercher(noeud.gauche, x)
+    sinon :
+        chercher(noeud.droite, x)</code></pre><p>La recherche et l'insertion sont en O(h), où h est la hauteur. Si l'arbre est équilibré, h est de l'ordre de log₂(n). S'il est dégénéré, h peut être de l'ordre de n.</p><h3>Suppression</h3><ol><li>Feuille : retirer le nœud.</li><li>Un enfant : relier le parent à l'enfant.</li><li>Deux enfants : remplacer par le successeur infixe (minimum du sous-arbre droit), puis supprimer ce successeur.</li></ol></article><article id="s4"><h2>4. Parcours</h2><ul><li>Préfixe : racine, gauche, droite.</li><li>Infixe : gauche, racine, droite.</li><li>Postfixe : gauche, droite, racine.</li></ul><p>Pour l'arbre de l'exemple, le parcours infixe est : <strong>1, 3, 4, 6, 8, 10, 14</strong>.</p></article><article id="s5"><h2>5. Exercices</h2><p><strong>Exercice 1.</strong> Quel est le parcours infixe de l'arbre présenté ?</p><button data-answer="a1" aria-expanded="false">Voir la correction</button><div class="answer" id="a1">1, 3, 4, 6, 8, 10, 14.</div><p><strong>Exercice 2.</strong> Où insérer 5 ?</p><button data-answer="a2" aria-expanded="false">Voir la correction</button><div class="answer" id="a2">Depuis 8, aller à gauche (3), puis à droite (6), puis à gauche (4), puis à droite : 5 devient enfant droit de 4.</div><p><strong>Exercice 3.</strong> Quel coût dans le pire cas d'un arbre en chaîne ?</p><button data-answer="a3" aria-expanded="false">Voir la correction</button><div class="answer" id="a3">O(n), car la hauteur peut être n.</div><p><strong>Exercice 4.</strong> Comment supprimer un nœud à deux enfants ?</p><button data-answer="a4" aria-expanded="false">Voir la correction</button><div class="answer" id="a4">Le remplacer par son successeur infixe ou son prédécesseur, puis supprimer le nœud déplacé.</div><p><strong>Exercice 5.</strong> Pourquoi le parcours infixe est-il trié ?</p><button data-answer="a5" aria-expanded="false">Voir la correction</button><div class="answer" id="a5">Parce que la propriété d'ordre place toutes les clés du sous-arbre gauche avant la racine et celles du droit après elle, récursivement.</div></article><article id="s6"><h2>6. Synthèse</h2><p>Un ABR permet de rechercher, insérer et supprimer selon la hauteur. Pour garantir des opérations logarithmiques, on utilise des variantes équilibrées comme AVL ou rouge-noir.</p></article></div><aside><section><h3>Objectifs</h3><ul><li>Comprendre les notions clés</li><li>Suivre les exemples</li><li>Résoudre les exercices</li></ul></section>
+<section><h3>Conseil</h3><p class="muted">Lis chaque étape, prédis le résultat avant de révéler la correction et teste les exemples.</p></section></aside></main>
+<footer>Ressource pédagogique de démonstration — vérifier les exemples dans l'environnement de cours.</footer>
+<script>
+document.querySelectorAll('[data-answer]').forEach((b)=>b.addEventListener('click',()=>{
+ const a=document.getElementById(b.dataset.answer); const opened=a.classList.toggle('open');
+ b.setAttribute('aria-expanded',String(opened)); b.textContent=opened?'Masquer la correction':'Voir la correction';
+}));
+</script></body></html>

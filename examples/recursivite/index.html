@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>La récursivité</title><meta name="description" content="Comprendre les appels récursifs, le cas de base et la pile d'exécution avec Python."><style>
+:root{--ink:#172033;--muted:#5d687d;--paper:#f5f7fb;--card:#fff;--line:#dce3ee;--accent:#3157c8;--soft:#eaf0ff;--good:#16794b}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.65 system-ui,-apple-system,Segoe UI,sans-serif}
+header{background:#172b52;color:white;padding:2.2rem max(1rem,calc((100% - 1050px)/2))}
+header p{max-width:760px;color:#dce6ff}header h1{font-size:clamp(2rem,5vw,3.2rem);line-height:1.12;margin:.3rem 0}
+nav{position:sticky;top:0;background:#fff;border-bottom:1px solid var(--line);padding:.7rem max(1rem,calc((100% - 1050px)/2));z-index:5;display:flex;gap:.8rem;flex-wrap:wrap}
+nav a{color:var(--accent);font-weight:650;text-decoration:none}
+main{max-width:1050px;margin:2rem auto;padding:0 1rem;display:grid;grid-template-columns:minmax(0,1fr) 270px;gap:1.2rem}
+article,aside section{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:1.25rem;margin-bottom:1rem}
+aside{position:sticky;top:65px;align-self:start}h2{margin-top:0;color:#203b73}h3{color:#29477e}
+code,pre{font-family:ui-monospace,SFMono-Regular,Consolas,monospace}pre{background:#101b31;color:#e8efff;padding:1rem;border-radius:12px;overflow:auto;line-height:1.5}
+.callout{background:var(--soft);border-left:4px solid var(--accent);padding:.8rem 1rem;border-radius:8px}
+.diagram{background:#f8faff;border:1px dashed #9aadd8;border-radius:12px;padding:1rem;margin:1rem 0;overflow:auto}
+button{border:0;border-radius:9px;padding:.65rem .9rem;background:var(--accent);color:white;font-weight:650;cursor:pointer;margin:.2rem}
+button:focus,a:focus{outline:3px solid #f0ad35;outline-offset:3px}
+.answer{display:none;background:#eef8f1;border-left:4px solid var(--good);padding:.8rem 1rem;margin-top:.7rem;border-radius:8px}
+.answer.open{display:block}.muted{color:var(--muted)}.tag{display:inline-block;background:#e8edfb;color:#29477e;border-radius:99px;padding:.15rem .6rem;font-size:.85rem}
+footer{text-align:center;color:var(--muted);padding:2rem}
+@media(max-width:800px){main{grid-template-columns:1fr}aside{position:static}nav{position:static}}
+</style></head>
+<body><header><span class="tag">Mini-site pédagogique • Démonstrateur</span><h1>La récursivité</h1><p>Comprendre les appels récursifs, le cas de base et la pile d'exécution avec Python.</p></header>
+<nav aria-label="Navigation du cours"><a href="#s1">1. Comprendre la récursivité</a><a href="#s2">2. Visualiser les appels</a><a href="#s3">3. Code Python commenté</a><a href="#s4">4. Exercices</a><a href="#s5">5. Synthèse</a></nav><main><div><article id="s1"><h2>1. Comprendre la récursivité</h2><p>Une fonction est récursive lorsqu'elle s'appelle elle-même pour résoudre une version plus petite du même problème. Une récursion correcte doit progresser vers un <strong>cas de base</strong> qui arrête les appels.</p><div class="callout"><strong>À retenir :</strong> cas de base = arrêt ; cas récursif = réduction du problème.</div><h3>Exemple : factorielle</h3><p>Pour n entier naturel : 0! = 1 et n! = n × (n−1)! pour n ≥ 1.</p></article><article id="s2"><h2>2. Visualiser les appels</h2><div class="diagram"><strong>factorielle(4)</strong><p>4 × factorielle(3)</p><p>4 × 3 × factorielle(2)</p><p>4 × 3 × 2 × factorielle(1)</p><p>4 × 3 × 2 × 1 × factorielle(0)</p><p>4 × 3 × 2 × 1 × 1 = <strong>24</strong></p></div><p>Les appels en attente sont empilés. Lorsqu'un appel atteint le cas de base, les résultats se propagent au retour.</p></article><article id="s3"><h2>3. Code Python commenté</h2><pre><code>def factorielle(n):
+    # Précondition : n est un entier >= 0
+    if n == 0:          # cas de base
+        return 1
+    return n * factorielle(n - 1)  # cas récursif
+
+print(factorielle(4))  # 24</code></pre><p>À chaque appel, l'argument diminue de 1 : la fonction atteint donc 0. Pour cette version, le temps et la profondeur de pile sont en O(n).</p><p>Fibonacci récursif naïf recalcule de nombreux sous-problèmes : son temps est exponentiel. La mémoïsation ou une boucle évite ces répétitions.</p></article><article id="s4"><h2>4. Exercices</h2><p><strong>Exercice 1.</strong> Quel est le cas de base de factorielle ?</p><button data-answer="r1" aria-expanded="false">Voir la correction</button><div class="answer" id="r1">Le cas de base est n = 0, avec factorielle(0) = 1.</div><p><strong>Exercice 2.</strong> Calculer factorielle(3).</p><button data-answer="r2" aria-expanded="false">Voir la correction</button><div class="answer" id="r2">3 × 2 × 1 = 6.</div><p><strong>Exercice 3.</strong> Pourquoi faut-il un cas de base ?</p><button data-answer="r3" aria-expanded="false">Voir la correction</button><div class="answer" id="r3">Sans arrêt, les appels peuvent continuer jusqu'à épuiser la pile.</div><p><strong>Exercice 4.</strong> Quelle est la profondeur maximale d'appels pour factorielle(n) ?</p><button data-answer="r4" aria-expanded="false">Voir la correction</button><div class="answer" id="r4">Elle est proportionnelle à n, soit O(n), avec cette définition.</div><p><strong>Exercice 5.</strong> Proposer une version itérative de factorielle.</p><button data-answer="r5" aria-expanded="false">Voir la correction</button><div class="answer" id="r5"><pre><code>def fact_iter(n):
+    resultat = 1
+    for k in range(2, n + 1):
+        resultat *= k
+    return resultat</code></pre></div></article><article id="s5"><h2>5. Synthèse</h2><ul><li>Identifier un cas de base.</li><li>Réduire le problème à chaque appel.</li><li>Comprendre la pile d'appels.</li><li>Évaluer le coût en temps et en mémoire.</li></ul><p>Une récursion élégante n'est pas toujours la solution la plus efficace : comparer avec une approche itérative.</p></article></div><aside><section><h3>Objectifs</h3><ul><li>Comprendre les notions clés</li><li>Suivre les exemples</li><li>Résoudre les exercices</li></ul></section>
+<section><h3>Conseil</h3><p class="muted">Lis chaque étape, prédis le résultat avant de révéler la correction et teste les exemples.</p></section></aside></main>
+<footer>Ressource pédagogique de démonstration — vérifier les exemples dans l'environnement de cours.</footer>
+<script>
+document.querySelectorAll('[data-answer]').forEach((b)=>b.addEventListener('click',()=>{
+ const a=document.getElementById(b.dataset.answer); const opened=a.classList.toggle('open');
+ b.setAttribute('aria-expanded',String(opened)); b.textContent=opened?'Masquer la correction':'Voir la correction';
+}));
+</script></body></html>
